@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIMS 初階行銷企劃證照模擬測驗</title>
+  <style>
+    :root {
+      --bg-page: #f7f4eb;
+      --card-yellow: #fdf2c4;
+      --btn-white: #ffffff;
+      --btn-pink: #f8b4c4;
+      --btn-pink-hover: #f49cb2;
+      --banner-blue: #cbe3f8;
+      --text-dark: #2c2a29;
+      --text-muted: #66615e;
+      --border-soft: #e6dcc3;
+      --correct-bg: #d4edda;
+      --correct-border: #28a745;
+      --wrong-bg: #f8d7da;
+      --wrong-border: #dc3545;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 頂部標題列 */
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* 黃色圓角卡片容器 */
+    .card-section {
+      background-color: var(--card-yellow);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #4a453e;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: all 0.15s;
+    }
+
+    .mini-btn:hover {
+      background: #fff;
+    }
+
+    /* 章節雙欄網格 (RWD) */
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .chapter-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    /* 領域雙欄網格 */
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    /* 選項按鈕樣式 */
+    .select-btn {
+      background-color: var(--btn-white);
+      border: 1.5px solid #e2ddd2;
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .select-btn .count-badge {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .select-btn.active {
+      background-color: var(--btn-pink);
+      border-color: #e593a7;
+      color: #2c1e22;
+    }
+
+    .select-btn.active .count-badge {
+      color: #4a3238;
+    }
+
+    .select-btn.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 淺藍色題數輸入橫幅 */
+    .count-banner {
+      background-color: var(--banner-blue);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1f354d;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .count-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid #96bee2;
+      border-radius: 8px;
+      padding: 2px 8px;
+    }
+
+    .count-input-wrap input {
+      width: 56px;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      color: #143250;
+      background: transparent;
+    }
+
+    .preset-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #a8cbe9;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: #1f354d;
+    }
+
+    .preset-btn:hover {
+      background: #ffffff;
+    }
+
+    /* 開始訓練大按鈕 */
+    .start-btn {
+      background-color: var(--btn-pink);
+      border: 1.5px solid #e593a7;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #2c1e22;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .start-btn:hover {
+      background-color: var(--btn-pink-hover);
+    }
+
+    .start-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* 測驗畫面 */
+    .hidden {
+      display: none !important;
+    }
+
+    .quiz-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .quiz-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-meta {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--card-yellow);
+      color: #5c533c;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      line-height: 1.65;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--text-dark);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: #faf9f5;
+      border: 1.5px solid #e2ddd2;
+      border-radius: 12px;
+      padding: 13px 15px;
+      text-align: left;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text-dark);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #f1eee4;
+      border-color: #cfc7b4;
+    }
+
+    .option-btn.correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #155724;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: #721c24;
+    }
+
+    .quiz-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #dcd6c8;
+      background: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.primary {
+      background: var(--btn-pink);
+      border-color: #e593a7;
+    }
+
+    /* 結算畫面 */
+    .result-summary {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--card-yellow);
+      border: 4px solid var(--btn-pink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .score-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2c1e22;
+    }
+
+    .review-item {
+      border-top: 1px solid #eee;
+      padding: 14px 0;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TIMS 初階行銷企劃證照題庫練習</h1>
+      <p id="loadedStatus">題庫載入中...</p>
+    </header>
+
+    <!-- 設定首頁 -->
+    <main id="setupView" class="container">
+      <section class="card-section">
+        <div class="section-header">
+          <span class="section-title">章節選擇</span>
+          <div class="quick-actions">
+            <button type="button" class="mini-btn" onclick="selectAllChapters(true)">全選</button>
+            <button type="button" class="mini-btn" onclick="selectAllChapters(false)">清除</button>
+          </div>
+        </div>
+        <div class="chapter-grid" id="chapterGrid"></div>
+      </section>
+
+      <section class="card-section">
+        <div class="section-header">
+          <span class="section-title">題目領域</span>
+        </div>
+        <div class="domain-grid" id="domainGrid">
+          <button type="button" class="select-btn active" data-domain="理論題" onclick="toggleDomain(this)">
+            <span>理論題</span>
+            <span class="count-badge" id="theoryCountBadge">0 題</span>
+          </button>
+          <button type="button" class="select-btn active" data-domain="實務題" onclick="toggleDomain(this)">
+            <span>實務題</span>
+            <span class="count-badge" id="practiceCountBadge">0 題</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="count-banner">
+        <span>選擇的範圍中，隨機選取 "</span>
+        <span class="count-input-wrap">
+          <input type="number" id="questionCountInput" value="10" min="1" inputmode="numeric" />
+          <span>題</span>
+        </span>
+        <span>" 進行測驗</span>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" onclick="setQuestionCount(10)">10 題</button>
+          <button type="button" class="preset-btn" onclick="setQuestionCount(25)">25 題</button>
+          <button type="button" class="preset-btn" onclick="setQuestionCount(50)">50 題</button>
+          <button type="button" class="preset-btn" onclick="setQuestionCount('all')">全部 (<span id="availablePoolCount">0</span> 題)</button>
+        </div>
+      </div>
+
+      <button type="button" class="start-btn" onclick="startQuiz()">
+        <span>🚀</span>
+        <span>開始訓練</span>
+      </button>
+    </main>
+
+    <!-- 測驗進行畫面 -->
+    <section id="quizView" class="container hidden">
+      <div class="quiz-top-bar">
+        <span id="progressText">第 1 / 10 題</span>
+        <span id="scoreLiveText">答對：0 題</span>
+        <button type="button" class="mini-btn" onclick="returnHome()">結束返回</button>
+      </div>
+
+      <div class="quiz-card">
+        <div class="q-meta">
+          <span class="tag" id="qChapterTag">Ch1 行銷源典</span>
+          <span class="tag" id="qDomainTag">理論題</span>
+          <span class="tag" id="qNumTag">第 1 題</span>
+        </div>
+        <div class="q-text" id="qText">題目載入中...</div>
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="quiz-nav">
+          <button type="button" class="nav-btn" id="prevBtn" onclick="prevQuestion()">上一題</button>
+          <button type="button" class="nav-btn primary" id="nextBtn" onclick="nextQuestion()">下一題</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 測驗結果畫面 -->
+    <section id="resultView" class="container hidden">
+      <div class="quiz-card result-summary">
+        <div class="score-circle">
+          <span class="score-num" id="finalScore">0%</span>
+          <span style="font-size: 0.8rem; color: #666;">正確率</span>
+        </div>
+        <h2 id="resultHeadline" style="margin-bottom: 6px;">測驗完成！</h2>
+        <p id="resultDetail" style="color: var(--text-muted); margin-bottom: 16px;"></p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" class="nav-btn" onclick="returnHome()">重新設定範圍</button>
+          <button type="button" class="nav-btn primary" id="retryWrongBtn" onclick="retryWrongQuestions()">錯題重練</button>
+        </div>
+        <div id="reviewContainer" style="margin-top: 20px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 全域題庫註冊陣列 -->
+  <script>
+    window.TIMS_QUESTION_BANK = [];
+  </script>
+
+  <!-- 依序引入各章節題庫檔（尚未建立的檔案會自動略過不報錯） -->
+  <script src="ch1.js"></script>
+  <script src="ch2.js"></script>
+  <script src="ch3.js"></script>
+  <script src="ch4.js"></script>
+  <script src="ch5.js"></script>
+  <script src="ch6.js"></script>
+  <script src="ch7.js"></script>
+  <script src="ch8.js"></script>
+  <script src="ch9.js"></script>
+  <script src="ch10.js"></script>
+
+  <script>
+    const CHAPTER_LIST = [
+      { id: "Ch1", label: "Ch1 行銷源典" },
+      { id: "Ch2", label: "Ch2 市場分析" },
+      { id: "Ch3", label: "Ch3 消費者行為" },
+      { id: "Ch4", label: "Ch4 行銷研究" },
+      { id: "Ch5", label: "Ch5 產品策略" },
+      { id: "Ch6", label: "Ch6 品牌經營" },
+      { id: "Ch7", label: "Ch7 定價策略" },
+      { id: "Ch8", label: "Ch8 推廣策略" },
+      { id: "Ch9", label: "Ch9 通路策略" },
+      { id: "Ch10", label: "Ch10 行銷績效KPI" }
+    ];
+
+    let selectedChapters = new Set(["Ch1"]);
+    let selectedDomains = new Set(["理論題", "實務題"]);
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+
+    function initApp() {
+      const totalLoaded = window.TIMS_QUESTION_BANK.length;
+      document.getElementById("loadedStatus").textContent = `目前已載入題庫總數：${totalLoaded} 題`;
+
+      // 自動勾選有題目的第一個章節
+      const availableChapters = new Set(window.TIMS_QUESTION_BANK.map(q => q.chapter));
+      if (availableChapters.size > 0) {
+        selectedChapters = new Set([Array.from(availableChapters)[0]]);
+      }
+
+      renderChapterButtons();
+      updateAvailableCounts();
+    }
+
+    function renderChapterButtons() {
+      const grid = document.getElementById("chapterGrid");
+      grid.innerHTML = "";
+
+      CHAPTER_LIST.forEach(ch => {
+        const count = window.TIMS_QUESTION_BANK.filter(q => q.chapter === ch.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "select-btn" + (selectedChapters.has(ch.id) ? " active" : "") + (count === 0 ? " disabled" : "");
+        btn.innerHTML = `<span>${ch.label}</span><span class="count-badge">${count > 0 ? count + " 題" : "待匯入"}</span>`;
+        btn.onclick = () => {
+          if (count === 0) return;
+          if (selectedChapters.has(ch.id)) {
+            selectedChapters.delete(ch.id);
+          } else {
+            selectedChapters.add(ch.id);
+          }
+          renderChapterButtons();
+          updateAvailableCounts();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAllChapters(flag) {
+      selectedChapters.clear();
+      if (flag) {
+        CHAPTER_LIST.forEach(ch => {
+          const count = window.TIMS_QUESTION_BANK.filter(q => q.chapter === ch.id).length;
+          if (count > 0) selectedChapters.add(ch.id);
+        });
+      }
+      renderChapterButtons();
+      updateAvailableCounts();
+    }
+
+    function toggleDomain(btn) {
+      const domain = btn.getAttribute("data-domain");
+      if (selectedDomains.has(domain)) {
+        selectedDomains.delete(domain);
+        btn.classList.remove("active");
+      } else {
+        selectedDomains.add(domain);
+        btn.classList.add("active");
+      }
+      updateAvailableCounts();
+    }
+
+    function getFilteredPool() {
+      return window.TIMS_QUESTION_BANK.filter(
+        q => selectedChapters.has(q.chapter) && selectedDomains.has(q.domain)
+      );
+    }
+
+    function updateAvailableCounts() {
+      const inSelectedChapters = window.TIMS_QUESTION_BANK.filter(q => selectedChapters.has(q.chapter));
+      const theoryCount = inSelectedChapters.filter(q => q.domain === "理論題").length;
+      const practiceCount = inSelectedChapters.filter(q => q.domain === "實務題").length;
+
+      document.getElementById("theoryCountBadge").textContent = `${theoryCount} 題`;
+      document.getElementById("practiceCountBadge").textContent = `${practiceCount} 題`;
+
+      const pool = getFilteredPool();
+      document.getElementById("availablePoolCount").textContent = pool.length;
+    }
+
+    function setQuestionCount(val) {
+      const pool = getFilteredPool();
+      const input = document.getElementById("questionCountInput");
+      if (val === "all") {
+        input.value = pool.length > 0 ? pool.length : 1;
+      } else {
+        input.value = val;
+      }
+    }
+
+    function startQuiz(customList = null) {
+      const pool = customList || getFilteredPool();
+      if (pool.length === 0) {
+        alert("請至少選擇一個已匯入題庫的章節與題目領域！");
+        return;
+      }
+
+      let requestedCount = parseInt(document.getElementById("questionCountInput").value, 10);
+      if (isNaN(requestedCount) || requestedCount < 1) {
+        alert("請輸入有效的題目數量（至少 1 題）！");
+        return;
+      }
+
+      if (!customList && requestedCount > pool.length) {
+        requestedCount = pool.length;
+        document.getElementById("questionCountInput").value = pool.length;
+      }
+
+      // 洗牌抽題
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      currentQuiz = customList ? shuffled : shuffled.slice(0, requestedCount);
+      currentIndex = 0;
+      userAnswers = new Array(currentQuiz.length).fill(null);
+
+      document.getElementById("setupView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuiz[currentIndex];
+      const chObj = CHAPTER_LIST.find(c => c.id === q.chapter);
+
+      document.getElementById("progressText").textContent = `第 ${currentIndex + 1} / ${currentQuiz.length} 題`;
+      const correctSoFar = userAnswers.reduce((acc, ans, idx) => acc + (ans === currentQuiz[idx].answer ? 1 : 0), 0);
+      document.getElementById("scoreLiveText").textContent = `答對：${correctSoFar} 題`;
+
+      document.getElementById("qChapterTag").textContent = chObj ? chObj.label : q.chapter;
+      document.getElementById("qDomainTag").textContent = q.domain;
+      document.getElementById("qNumTag").textContent = `原題號 #${q.no}`;
+      document.getElementById("qText").textContent = `${currentIndex + 1}. ${q.question}`;
+
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+      const chosen = userAnswers[currentIndex];
+
+      q.options.forEach((optText, idx) => {
+        const label = labels[idx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = `(${label}) ${optText}`;
+
+        if (chosen !== null) {
+          btn.disabled = true;
+          if (label === q.answer) {
+            btn.classList.add("correct");
+          } else if (label === chosen) {
+            btn.classList.add("wrong");
+          }
+        } else {
+          btn.onclick = () => selectAnswer(label);
+        }
+
+        optionsList.appendChild(btn);
+      });
+
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      document.getElementById("nextBtn").textContent = currentIndex === currentQuiz.length - 1 ? "查看結算成績" : "下一題";
+    }
+
+    function selectAnswer(label) {
+      userAnswers[currentIndex] = label;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < currentQuiz.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+
+      let correctCount = 0;
+      const wrongList = [];
+
+      currentQuiz.forEach((q, idx) => {
+        if (userAnswers[idx] === q.answer) {
+          correctCount++;
+        } else {
+          wrongList.push({ q, userAns: userAnswers[idx] || "未作答" });
+        }
+      });
+
+      const rate = Math.round((correctCount / currentQuiz.length) * 100);
+      document.getElementById("finalScore").textContent = `${rate}%`;
+      document.getElementById("resultDetail").textContent = `共作答 ${currentQuiz.length} 題，答對 ${correctCount} 題，答錯 ${wrongList.length} 題`;
+
+      const retryBtn = document.getElementById("retryWrongBtn");
+      retryBtn.style.display = wrongList.length > 0 ? "inline-block" : "none";
+
+      const reviewContainer = document.getElementById("reviewContainer");
+      if (wrongList.length === 0) {
+        reviewContainer.innerHTML = `<p style="color:#155724;font-weight:600;">全數答對！太強了！</p>`;
+      } else {
+        reviewContainer.innerHTML = `<h3 style="text-align:left;margin-bottom:8px;">錯題檢討（${wrongList.length} 題）</h3>` +
+          wrongList.map(item => `
+            <div class="review-item">
+              <div style="font-size:0.8rem;color:#666;">[${item.q.chapter} ${item.q.domain} #${item.q.no}]</div>
+              <div style="font-weight:600;margin:4px 0;">${item.q.question}</div>
+              <div style="font-size:0.9rem;color:#721c24;">你的答案：(${item.userAns})</div>
+              <div style="font-size:0.9rem;color:#155724;font-weight:600;">正確答案：(${item.q.answer}) ${item.q.options[["A","B","C","D"].indexOf(item.q.answer)]}</div>
+            </div>
+          `).join("");
+      }
+    }
+
+    function retryWrongQuestions() {
+      const wrongQuestions = currentQuiz.filter((q, idx) => userAnswers[idx] !== q.answer);
+      if (wrongQuestions.length > 0) {
+        startQuiz(wrongQuestions);
+      }
+    }
+
+    function returnHome() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("setupView").classList.remove("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
